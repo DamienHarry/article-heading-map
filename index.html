@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Article Heading Map</title>
+<style>body{margin:0;background:#fafbf7;color:#19352f;font:17px/1.6 system-ui,sans-serif}main{max-width:48rem;margin:3rem auto;padding:0 1rem}h1{font:normal clamp(2.8rem,8vw,5rem)/1 Georgia,serif}h2{margin:2.4rem 0 .3rem}a{color:#245d51}hr{border:0;border-top:1px solid #afc6bc}.sample{border-left:3px solid #528371;padding-left:1rem}</style>
+<script src="./heading-map.user.js" defer></script></head><body><main><h1>Article Heading Map</h1><p>Jump between sections on long documentation pages. Open <strong>Outline</strong> in the bottom corner to try it here.</p><p lang="zh-CN">点击右下角 Outline，输入标题关键词，按回车跳转。</p>
+<p><a href="./heading-map.user.js">Install userscript</a> · <a href="https://github.com/DamienHarry/article-heading-map">Source and setup</a></p><hr>
+<article><h2>Getting started</h2><p>Use the Outline button or reach it with Tab. The panel lists headings in page order.</p>
+<h3>Filter the list</h3><p>Type <code>keyboard</code> in the filter. Press Enter to jump to the first matching section.</p>
+<h2>Supported websites</h2><p>The installation metadata enables MDN, Python documentation and Wikipedia articles. This demo loads the identical script directly.</p>
+<h3>Keyboard navigation</h3><p>Tab moves between controls. Escape closes the panel. Selecting a heading moves focus to that heading so you can keep navigating the document.</p>
+<h2>Privacy and permissions</h2><p>The script reads visible heading text. It uses no network requests, storage or userscript manager APIs.</p>
+<h2>How the outline is built</h2><p class="sample">Levels 2 through 4 are included when the script starts. Indentation follows the original heading level. Reload after a site replaces the article without a page navigation.</p>
+</article></main></body></html>
