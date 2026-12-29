@@ -1,0 +1,15 @@
+// ==UserScript==
+// @name         Article Heading Map
+// @name:zh-CN   Article Heading Map · 章节导航
+// @namespace    https://github.com/DamienHarry/article-heading-map
+// @version      1.2.0
+// @description  Search headings by parent, jump with the keyboard and build a checked reading list of real section links.
+// @description:zh-CN 搜索长文标题和上级章节，用键盘跳转，按阅读顺序导出经过核对的章节链接。
+// @match        https://developer.mozilla.org/*
+// @match        https://docs.python.org/*
+// @match        https://*.wikipedia.org/wiki/*
+// @grant        none
+// @noframes
+// @run-at       document-idle
+// @license      MIT
+// ==/UserScript==

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+/heading-map.user.js linguist-generated=true
+/index.html linguist-generated=true

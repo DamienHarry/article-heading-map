@@ -1,12 +1,1076 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Article Heading Map</title>
-<style>body{margin:0;background:#fafbf7;color:#19352f;font:17px/1.6 system-ui,sans-serif}main{max-width:48rem;margin:3rem auto;padding:0 1rem}h1{font:normal clamp(2.8rem,8vw,5rem)/1 Georgia,serif}h2{margin:2.4rem 0 .3rem}a{color:#245d51}hr{border:0;border-top:1px solid #afc6bc}.sample{border-left:3px solid #528371;padding-left:1rem}</style>
-<script src="./heading-map.user.js" defer></script></head><body><main><h1>Article Heading Map</h1><p>Jump between sections on long documentation pages. Open <strong>Outline</strong> in the bottom corner to try it here.</p><p lang="zh-CN">点击右下角 Outline，输入标题关键词，按回车跳转。</p>
-<p><a href="./heading-map.user.js">Install userscript</a> · <a href="https://github.com/DamienHarry/article-heading-map">Source and setup</a></p><hr>
-<article><h2>Getting started</h2><p>Use the Outline button or reach it with Tab. The panel lists headings in page order.</p>
-<h3>Filter the list</h3><p>Type <code>keyboard</code> in the filter. Press Enter to jump to the first matching section.</p>
-<h2>Supported websites</h2><p>The installation metadata enables MDN, Python documentation and Wikipedia articles. This demo loads the identical script directly.</p>
-<h3>Keyboard navigation</h3><p>Use ↑ and ↓ to browse results. Home and End jump to the first or last result from a heading button. Tab moves between controls. Escape closes the panel. Selecting a heading moves focus to that heading so you can keep navigating the document.</p>
-<h2>Privacy and permissions</h2><p>The script reads visible heading text. It uses no network requests, storage or userscript manager APIs.</p>
-<h2>How the outline is built</h2><p class="sample">Visible levels 2 through 4 are checked each time you open the panel. Use Refresh if the article changes while the panel is open.</p>
-</article></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src data:; form-action 'none'; script-src 'sha256-qI6FIX5EQKXiMBaYVQJDh8T0DUhoc/fQhug3L6vAQ+U=' 'sha256-fzVypyv/ecTQ5XveTZ4pwQiCE4pe67VfiqHOUeYa/v0='; style-src 'sha256-XvXxSLS8x+6KxWc/a9N4HJ4CuWRShR70FuhKe1baw3E=' 'sha256-HDYs5VLQpWEYblTnRa7mgaU5bzQ4tEoMt3WHmb8O2CQ='">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23156154' width='32' height='32' rx='7'/%3E%3Cpath stroke='%23e4fff1' fill='none' stroke-width='2' stroke-linecap='round' d='M7 7v16m0-5h3m-3-5h3m3-6h12M13 13h7m-7 6h12m-8 6h10'/%3E%3C/svg%3E">
+  <title>Article Heading Map · Field recorder notes</title>
+  <meta name="description" content="Find the right Gain section in a long article. Take a reading list of checked links with you. No installation or account needed to try it.">
+  <style>* { box-sizing: border-box; }
+:root {
+  color-scheme: light dark;
+  --paper: #f8f8f1;
+  --ink: #142d27;
+  --quiet: #445e56;
+  --action: #156154;
+  --pale: #e5f2ec;
+  --rule: #c7d6cb;
+  --rail: clamp(18px, 4vw, 64px);
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  margin: 0;
+  font: 17px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow-wrap: anywhere;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+::selection { background: var(--action); color: var(--paper); }
+.mast, .links, .brand, .try, footer, figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.mast, footer {
+  margin: 0 var(--rail);
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand { gap: 12px; letter-spacing: -.035em; font-size: 20px; font-weight: 660; }
+.brand svg { color: var(--action); }
+.links { gap: 18px; font-size: 14px; }
+a { color: var(--action); font-weight: 590; text-underline-offset: .22em; }
+.links a { text-decoration: none; }
+button, .install {
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--action);
+  padding: .68em 1.06em;
+  border-radius: 9px;
+  font: 620 14px/1.4 system-ui,sans-serif;
+  cursor: pointer;
+  text-align: center;
+}
+.install { border-color: var(--action); display: inline-flex; gap: .4em; align-items: center; }
+button:hover, .install:hover { background: var(--pale); }
+a:hover { text-decoration: underline; }
+:focus-visible, :is(h2,h3,h4):focus { outline: 3px solid var(--action); outline-offset: 5px; }
+.fill { background: var(--action); border-color: transparent; color: var(--paper); }
+.fill:hover { background: var(--ink); }
+main { width: min(700px, 100% - 2 * var(--rail)); margin: 0 auto; padding: 68px 0 100px; }
+.edition, figcaption, footer {
+  font: 600 12px/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: var(--quiet);
+  letter-spacing: .06em;
+}
+.edition { color: var(--action); text-transform: uppercase; margin: 0; }
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.16; scroll-margin-top: 32px; }
+h1, h2 { font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif; font-weight: 440; }
+h1 { margin: 18px 0 20px; font-size: clamp(44px, 6vw, 74px); letter-spacing: -.047em; line-height: 1.02; }
+h1:lang(zh) { letter-spacing: .015em; }
+.lede { color: var(--quiet); font-size: clamp(18px, 2.15vw, 21px); line-height: 1.55; max-width: 58ch; }
+.try { gap: 10px; margin: 25px 0 9px; }
+.try button { padding: 12px 19px; font-size: 15px; }
+.hint { font-size: 13px; margin-top: 0; color: var(--quiet); }
+figure { margin: 36px auto 0; }
+figure svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+figcaption { justify-content: space-between; gap: 6px; margin-top: 10px; }
+article { counter-reset: sec; }
+article > section { border-top: 1px solid var(--rule); margin-top: 48px; counter-increment: sec; }
+article > section:first-child { margin-top: 32px; border: 0; }
+article p { color: var(--quiet); margin: .65em 0 1.3em; }
+h2 { font-size: clamp(34px, 4.3vw, 48px); letter-spacing: -.025em; margin: 28px 0 14px; }
+h2::before {
+  content: "0" counter(sec);
+  display: inline-block;
+  font: 620 13px/1.45 ui-monospace,monospace;
+  color: var(--action);
+  margin-inline-end: 15px;
+  vertical-align: .55em;
+}
+h3 { font-size: 24px; margin: 32px 0 10px; letter-spacing: -.02em; }
+h4 { font-size: 20px; margin: 24px 0 8px; }
+.headerlink { margin-left: 10px; font-size: 18px; text-decoration: none; }
+article :target { background: var(--pale); }
+footer { justify-content: space-between; border-top: 1px solid var(--rule); padding-bottom: 106px; border-bottom: 0; }
+@media (min-width: 1110px) {
+  main { width: min(700px, 100% - 430px - var(--rail)); margin-left: max(var(--rail), (100% - 1090px)/2); }
+}
+@media (max-width: 570px) {
+  .mast { gap: 12px; padding: 14px 0; }
+  .links { width: 100%; justify-content: space-between; gap: 5px; }
+  main { padding: 40px 0 60px; }
+  .try button { padding: 10px 12px; font-size: 14px; }
+  #locale, .install { padding: .6em .84em; }
+  .edition, figcaption { font-size: 11px; letter-spacing: .015em; }
+  figure { margin-top: 24px; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #111e1c; --ink: #e3f3eb; --quiet: #bbd2c9; --action: #92e0c6; --rule: #36544e; --pale: #183f36; }
+}
+</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="brand">
+      <svg aria-hidden="true" width="29" height="30" viewBox="0 0 29 30" fill="none">
+        <path d="M5 5h17v5h5v14H10v-5H5z" fill="currentColor" opacity=".14"/>
+        <path d="M3 4v18m0-5h4m-4-7h4m3-6h13M10 10h8m-8 7h13m-8 6h10" stroke-width="2.3" stroke-linecap="round" stroke="currentColor"/>
+      </svg>
+      Article Heading Map
+    </div>
+    <div class="links">
+      <a href="https://github.com/DamienHarry/article-heading-map" rel="noreferrer">GitHub</a>
+      <button id="locale" lang="zh-CN" type="button">中文</button>
+      <a class="install" rel="noreferrer" href="https://damienharry.github.io/article-heading-map/heading-map.user.js" ><span data-zh="安装脚本">Install script</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M3 13 13 3M4 3h9v9"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <p class="edition" data-zh="交互示例　 /　 录音手册  01">Interactive example　 /　 Audio guide  01</p>
+    <h1 data-zh="录音随记">Field recorder notes</h1>
+    <p class="lede" data-zh="两节都叫「增益」，你要找的是哪一节？试试按上级标题筛选，或者用一份清单把两节一起留给同事。">Two sections called “Gain”. Which one did you mean? Search by parent or share both, in order, with a colleague.</p>
+    <div class="try">
+      <button type="button" id="find" class="fill" data-zh="查找「增益」">Find “Gain”</button>
+      <button type="button" id="sample" data-zh="试读三站清单">Try a 3-stop list</button>
+      <button type="button" id="oldLink" data-zh="核对一条旧链接 →">Check an old link →</button>
+    </div>
+    <p class="hint" data-zh="直接在这页试用，无需安装。右下角的「目录」可以打开或关闭导航。">Try it here without installing anything. Use Outline in the corner to reopen the map.</p>
+    <figure>
+      <svg viewBox="0 0 700 156" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect fill="#d9eee7" width="700" height="156"/>
+        <path fill="#f9be7c" d="M525 69a43 43 0 1 0-86 0 43 43 0 0 0 86 0Z"/>
+        <path fill="#96c6b6" d="M0 64 22 46 88 71l61 5 87-39 11 6 32-21 93 50 71-18 32 13 129-46 20 12 24-4 52 19v108H0Z"/>
+        <path fill="#4a9383" d="M0 86 47 72l32 4 58-38 38 9 45 31 25-14 87 23 51-17 43 14 126-18 76 12 45-14 27 5v87H0Z"/>
+        <path fill="#1f655a" d="M0 70c58-6 104 47 171 42s90-21 158-7 121 19 205-12 112-26 166-35v98H0Z"/>
+        <path fill="#103f39" d="M0 89q57 0 128 28t153 11q174-36 269-8 85 21 150-21v57H0Z"/>
+        <path fill="none" stroke="#1d5d54" stroke-width="2.2" stroke-linecap="round" d="M378 23q6 0 9 5 2-5 9-6m-35 18q5-1 8 4 2-4 8-5m34-8q4 0 6 3 2-4 6-4"/>
+        <path fill="none" stroke="#e1f7db" stroke-width="2.8" stroke-linecap="round" d="M50 81v24M55 82v22M60 85v16M65 80v26M70 85v16M75 83v20M80 76v34M85 81v24M90 86v14M95 79v28M100 86v14M105 75v36M110 81v24M115 76v34M120 82v22M125 72v42M130 82v22M135 70v46M140 61v64M145 74v38M150 83v20M155 68v50M160 84v18M165 75v36M170 81v24M175 76v34M180 82v22M185 72v42M190 82v22M195 83v20M200 76v34M205 81v24M210 86v14M215 79v28M220 84v18M225 82v22M230 85v16M235 82v22M240 85v16M245 80v26M250 82v22M255 77v32M260 61v64M265 74v38M270 83v20M275 68v50M280 84v18M285 75v36M290 81v24M295 76v34M300 82v22M305 62v62M310 82v22M315 77v32M320 61v64M325 74v38M330 83v20M335 68v50M340 86v14M345 82v22M350 85v16M355 82v22M360 85v16M365 80v26M370 85v16M375 83v20M380 76v34M385 81v24M390 83v20M395 68v50M400 84v18M405 75v36M410 81v24M415 76v34M420 82v22M425 72v42M430 82v22M435 77v32M440 61v64M445 74v38M450 83v20M455 68v50M460 84v18M465 75v36M470 81v24M475 69v48M480 82v22M485 80v26M490 85v16M495 83v20M500 76v34M505 81v24M510 86v14M515 79v28M520 86v14M525 82v22M530 85v16M535 82v22M540 82v22M545 72v42M550 82v22M555 77v32M560 46v94M565 74v38M570 83v20M575 68v50M580 84v18M585 75v36M590 81v24M595 76v34M600 82v22M605 72v42M610 82v22M615 77v32M620 61v64M625 74v38M630 86v14M635 79v28M640 86v14M645 74v38M650 85v16"/>
+      </svg>
+      <figcaption><span data-zh="01　/　黎明，湖边">01　/　Lakeshore, dawn</span><span>48 kHz　·　24 bit</span></figcaption>
+    </figure>
+    <article>
+      <section>
+        <h2 id="outdoors" data-zh="户外">Outdoors</h2>
+        <p data-zh="先戴耳机听一下现场。区分风吹过树枝的声音和风直吹麦克风时产生的低频噪声。">Listen on headphones before recording. Separate the sound of wind in the trees from the low thumps of wind hitting the microphone.</p>
+        <h3 id="outdoor-gain" data-zh="增益">Gain</h3>
+        <p data-zh="用预计最响的声音试录，给意外的鸟鸣留出余量。24 位录音可以先从峰值约 −12 dBFS 试起，再听回放判断。">Make a test take with the loudest expected sound. Leave room for an unexpected bird call. For a 24-bit recording, try peaks near −12 dBFS and listen back.</p>
+        <h3 id="placement" data-zh="摆位">Placement</h3>
+        <p data-zh="让麦克风远离衣服和肩带。用手轻触三脚架，听听振动有没有传进录音。">Keep the microphone clear of straps and fabric. Tap the tripod gently to find out how much vibration reaches the recording.</p>
+        <button type="button" id="extra" aria-expanded="false" aria-controls="added" data-zh="＋ 增补防雨章节">+ Insert rain cover section</button>
+        <div id="added" hidden>
+          <h3 id="rain-cover" data-zh="防雨">Rain cover</h3>
+          <p data-zh="录十秒雨声，听听雨滴打在防雨罩上的声音是不是太突出。">Record ten seconds of rain and check whether drops on the cover overpower the scene.</p>
+        </div>
+      </section>
+      <section>
+        <h2 id="studio" data-zh="录音室">Studio</h2>
+        <p data-zh="先找一段只有房间底噪的片段，再请说话人按正式录音的音量读一遍。">Capture room tone, then ask the speaker to read a line at performance volume.</p>
+        <section id="studio-gain">
+          <h3><span data-zh="增益">Gain</span><a class="headerlink" href="#studio-gain" aria-label="Studio gain" data-label="录音室增益">¶</a></h3>
+          <p data-zh="固定嘴和麦克风的距离，按最响的句子调节输入。标记旋钮位置，方便补录时复现。">Hold the mouth-to-microphone distance steady and set input level using the loudest line. Note the dial position for pickups.</p>
+        </section>
+        <h3 id="backup" data-zh="备份">Backup</h3>
+        <p data-zh="抹掉存储卡之前，把原始录音抄到另一个设备并检查副本能否播放。">Copy the original recordings to a second device and play back the copies before wiping a card.</p>
+      </section>
+      <section>
+        <h2 id="publish" data-zh="发布">Publish</h2>
+        <h3 id="metadata" data-zh="元数据">Metadata</h3>
+        <p data-zh="保留录音日期和设备信息。发布副本中应去掉可能暴露敏感栖息地的精准坐标。">Keep recording dates and equipment notes. Omit precise locations that expose sensitive habitats from the public copy.</p>
+        <h4><span class="mw-headline" id="credits" data-zh="署名">Credits</span></h4>
+        <p data-zh="记录作者、授权范围和许可链接。确认每位出镜或出声者都同意发布。">Record the creator, permissions and license link. Confirm that everyone whose voice appears has agreed to publication.</p>
+      </section>
+      <section>
+        <h2 id="guide" data-zh="使用目录">Using the outline</h2>
+        <h3 id="keys" data-zh="键盘导航">Keyboard navigation</h3>
+        <p data-zh="在搜索框输入「录音室 增益」或「#studio-gain」。用 ↑ 或 ↓ 选择结果，按回车跳转，按 Shift + 回车加入清单。按 Esc 关闭。">Search for “studio gain” or “#studio-gain”. Choose a result with ↑ or ↓. Enter jumps. Shift + Enter adds it to the list. Esc closes the panel.</p>
+        <h3 id="lists" data-zh="阅读清单">Reading lists</h3>
+        <p data-zh="清单按加入顺序排列，可以上下移动。点「开始阅读」，再用右下角的「下一站」。当标题变更时，旧记录需要复核。">Reorder the stops, choose Start and use Next in the corner. If the heading changes, review the old entry first.</p>
+        <p data-zh="下次打开文章，在空清单中粘贴原来的 Markdown。试用「核对一条旧链接」，确认第二站的上级标题是录音室，再用新的锚点。">Next time, paste the saved Markdown into an empty list. Try “Check an old link”. Check that the second stop is under Studio before accepting the new target.</p>
+        <h3 id="local" data-zh="本地数据">Local data</h3>
+        <p data-zh="没有账号，也不会保存清单。离开前请复制或下载 Markdown。这里的演示链接总是指向公开示例，不含本地路径。">There is no account or saved state. Copy or download the Markdown before leaving. Example links always use the public demo address, never a local file path.</p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <span>Article Heading Map · 1.2</span>
+    <a href="#" data-zh="回到顶部 ↑">Back to top ↑</a>
+  </footer>
+  <script data-outline-example="true">// ==UserScript==
+// @name         Article Heading Map
+// @name:zh-CN   Article Heading Map · 章节导航
+// @namespace    https://github.com/DamienHarry/article-heading-map
+// @version      1.2.0
+// @description  Search headings by parent, jump with the keyboard and build a checked reading list of real section links.
+// @description:zh-CN 搜索长文标题和上级章节，用键盘跳转，按阅读顺序导出经过核对的章节链接。
+// @match        https://developer.mozilla.org/*
+// @match        https://docs.python.org/*
+// @match        https://*.wikipedia.org/wiki/*
+// @grant        none
+// @noframes
+// @run-at       document-idle
+// @license      MIT
+// ==/UserScript==
+
+(() => {
+"use strict";
+const core = (() => {
+"use strict";
+
+// No site-specific network state. The page is the source of its own section
+// IDs. Guessing a slug would send readers to the wrong duplicate heading.
+const selector = "h2,h3,h4";
+const excluded = [
+  "nav", "aside", "footer", "template", "[hidden]", "[inert]", "[aria-hidden=true]",
+  "[role=navigation]", "[role=complementary]", ".mw-editsection", ".navbox", ".metadata",
+].join(",");
+const maximum = 24;
+const demoHome = "https://damienharry.github.io/article-heading-map/";
+const unsafe = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u;
+
+function normalize(value) {
+  // Fold accents on Latin letters. Preserve distinctions such as は and ば.
+  return value.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+}
+
+function short(text, cap = 88) {
+  const codepoints = Array.from(text);
+  return codepoints.length > cap ? codepoints.slice(0, cap - 1).join("") + "…" : text;
+}
+
+function headingText(head) {
+  const copy = (head.querySelector(".mw-headline") || head).cloneNode(true);
+  for (const extra of copy.querySelectorAll([
+    ".mw-editsection", ".headerlink", ".reference", ".mw-ref", "[aria-hidden=true]",
+    "[hidden]", ".visually-hidden", "style", "script", "template", "noscript", "svg",
+  ].join(","))) extra.remove();
+  return copy.textContent.replace(/\s+/gu, " ").replace(/\[edit\]\s*$/i, "").trim();
+}
+
+function visible(head) {
+  if (!head?.isConnected || head.closest(excluded) || !head.getClientRects().length) return false;
+  // Some engines return a client rect for the invisible part of a closed
+  // disclosure. Its first summary remains visible even when nested.
+  for (let box = head.closest("details:not([open])"); box;
+       box = box.parentElement?.closest("details:not([open])")) {
+    if (!box.querySelector(":scope > summary")?.contains(head)) return false;
+  }
+  if (head.checkVisibility && !head.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+  const computed = head.ownerDocument?.defaultView?.getComputedStyle(head);
+  return !computed || (computed.visibility !== "hidden" && computed.visibility !== "collapse"
+    && computed.contentVisibility !== "hidden");
+}
+
+function targets(doc) {
+  const ids = new Map();
+  function record(value, element) {
+    if (!value) return;
+    ids.set(value, ids.has(value) && ids.get(value) !== element ? null : element);
+  }
+  // Look outside the article too. An ID in the sidebar can steal a jump.
+  for (const el of doc.querySelectorAll("[id],a[name]")) {
+    record(el.id, el);
+    if (el.tagName === "A") record(el.getAttribute("name"), el);
+  }
+  return ids;
+}
+
+function address(head, ids) {
+  const candidates = [head, head.querySelector(".mw-headline[id]")];
+  const owner = head.closest("section[id],.section[id],.mw-heading[id]");
+  if (owner && owner.querySelector("h1,h2,h3,h4,h5,h6") === head) candidates.push(owner);
+  let problem = "none";
+  for (const node of candidates) {
+    if (!node?.id) continue;
+    const id = node.id;
+    if (unsafe.test(id) || id.length > 1000 || id.includes(":~:")) {
+      problem = "unsafe";
+      continue;
+    }
+    if (ids.get(id) !== node) {
+      problem = "duplicate";
+      continue;
+    }
+    // A fragment is looked up literally as well as after percent decoding.
+    // A different id="%C3%A9" can capture the exported link for id="é".
+    const encoded = fragment(id);
+    if (encoded !== id && ids.has(encoded)) {
+      problem = "duplicate";
+      continue;
+    }
+    return { id, problem: "" };
+  }
+  return { id: "", problem };
+}
+
+function publicPage(raw, demo = false) {
+  if (demo) return demoHome;
+  if (typeof raw !== "string" || unsafe.test(raw)) return "";
+  let url;
+  try { url = new URL(raw); } catch { return ""; }
+  const { hostname, pathname } = url;
+  if (url.protocol !== "https:" || url.username || url.password || url.port) return "";
+  if (!["developer.mozilla.org", "docs.python.org"].includes(hostname) &&
+      !(/^(?:[a-z0-9-]+\.)*wikipedia\.org$/i.test(hostname) && pathname.startsWith("/wiki/"))) return "";
+  // A query can select a different edition. Never include it or silently
+  // substitute the latest edition for a revision-specific page.
+  for (const key of url.searchParams.keys()) {
+    if (!/^utm_(?:source|medium|campaign|term|content|id)$/i.test(key)) return "";
+  }
+  if (pathname.length > 3000) return "";
+  return url.origin + pathname.replace(/[()'!*[\]&]/g, percent);
+}
+
+function percent(c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); }
+
+function fragment(id) {
+  return encodeURIComponent(id).replace(/[()'!*]/g, percent);
+}
+
+function linkTo(page, id) {
+  if (!page || !id || id.length > 1000 || unsafe.test(id) || id.includes(":~:")) return "";
+  return page + "#" + fragment(id);
+}
+
+function indexRows(rows) {
+  const stack = [];
+  for (const row of rows) {
+    while (stack.length && stack.at(-1).level >= row.level) stack.pop();
+    row.parents = stack.map(h => h.name);
+    row.path = [...row.parents, row.name];
+    row.label = row.path.join(" › ");
+    row.match = normalize(row.path.join(" ") + (row.id ? " #" + row.id : ""));
+    stack.push(row);
+  }
+  return rows;
+}
+
+function collect(doc) {
+  const roots = [
+    "main article", "#mw-content-text .mw-parser-output", "main .mw-parser-output",
+    "main .layout__body", "[role=main]", "main", "article", "body",
+  ];
+  const seen = new Set();
+  for (const key of roots) {
+    const root = doc.querySelector(key);
+    if (!root || seen.has(root)) continue;
+    seen.add(root);
+    const rows = [];
+    for (const head of root.querySelectorAll(selector)) {
+      if (!visible(head) || (head.id === "feedback" && head.closest("main .layout__body"))) continue;
+      const name = headingText(head);
+      if (name) rows.push({ head, name, level: Number(head.tagName[1]) });
+    }
+    if (rows.length) {
+      const ids = targets(doc);
+      for (const row of rows) Object.assign(row, address(row.head, ids));
+      return indexRows(rows);
+    }
+  }
+  return [];
+}
+
+function filter(rows, value) {
+  const words = normalize(value).split(" ").filter(Boolean);
+  return words.length ? rows.filter(row => words.every(word => row.match.includes(word))) : rows;
+}
+
+function entry(page, row) {
+  if (!linkTo(page, row.id) || row.problem || unsafe.test(row.label) || row.label.length > 1800) return null;
+  return { page, id: row.id, path: row.path.slice(), label: row.label };
+}
+
+function resolved(page, rows, route) {
+  const byId = new Map(rows.filter(row => row.id).map(row => [row.id, row]));
+  return route.map(item => {
+    const row = byId.get(item.id);
+    // Match full breadcrumbs, not the last title alone. A client-rendered
+    // page can reuse an ID when replacing or moving an entire section.
+    const unchanged = page === item.page && row && item.path.length === row.path.length &&
+      item.path.every((name, i) => name === row.path[i]);
+    return { item, row: unchanged ? row : null };
+  });
+}
+
+const maxInput = 786432;
+function escapeName(text) {
+  return text.replace(/([\\`*_{}[\]<>!|&~])/g, "\\$1").replace(/›/g, "&#8250;");
+}
+function unescapeName(text) {
+  return text.replace(/\\([\\`*_{}[\]<>!|&~])|&#8250;/g, (_, escaped) => escaped || "›");
+}
+function lineOf(item, i) {
+  const label = item.path.map(escapeName).join(" › ");
+  return (i + 1) + ". [" + label + "](" + linkTo(item.page, item.id) + ")";
+}
+
+function markdown(stops) {
+  if (!stops.length || stops.length > maximum || stops.some(s => !s.row)) return "";
+  return stops.map(({ item }, i) => lineOf(item, i)).join("\n") + "\n";
+}
+
+// This is a reader for our own exact numbered list, not a Markdown or HTML
+// interpreter. Any unrecognized content leaves the current route untouched.
+function restore(page, text) {
+  const fail = (reason, line = 0) => ({ ok: false, reason, line });
+  if (!page) return fail("page");
+  if (typeof text !== "string" || text.length > maxInput) return fail("format");
+  const lines = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+  if (lines.length > maximum) return fail("size");
+  const ids = new Set();
+  const items = [];
+  for (const [i, line] of lines.entries()) {
+    const split = line.lastIndexOf("](");
+    const prefix = (i + 1) + ". [";
+    if (!line.startsWith(prefix) || split <= prefix.length || !line.endsWith(")") || unsafe.test(line))
+      return fail("format", i + 1);
+    const path = line.slice(prefix.length, split).split(" › ").map(unescapeName);
+    if (path.length > 3 || path.some(part => !part || part.trim() !== part))
+      return fail("format", i + 1);
+    const link = line.slice(split + 2, -1);
+    if (!link.startsWith(page + "#")) return fail("page", i + 1);
+    let id;
+    try { id = decodeURIComponent(link.slice(page.length + 1)); }
+    catch { return fail("format", i + 1); }
+    const item = entry(page, { id, path, label: path.join(" › ") });
+    if (!item || lineOf(item, i) !== line) return fail("format", i + 1);
+    if (ids.has(id)) return fail("duplicate", i + 1);
+    ids.add(id);
+    items.push(item);
+  }
+  return { ok: true, items };
+}
+
+// Suggest a replacement only for the very same breadcrumb. The user has
+// to approve each edit, and the UI re-reads the whole page before applying.
+function replacement(page, rows, route, index) {
+  const old = route[index];
+  if (!old || old.page !== page) return null;
+  const hits = rows.filter(row => row.path.length === old.path.length &&
+    row.path.every((name, i) => name === old.path[i]));
+  if (hits.length !== 1 || route.some(item => item.id === hits[0].id)) return null;
+  return entry(page, hits[0]);
+}
+
+function move(route, index, delta) {
+  const dest = index + delta;
+  if (!Number.isInteger(index) || ![-1, 1].includes(delta) ||
+      index < 0 || index >= route.length || dest < 0 || dest >= route.length) return false;
+  [route[index], route[dest]] = [route[dest], route[index]];
+  return true;
+}
+
+return {
+  maximum, demoHome, normalize, short, headingText, visible, targets, address,
+  publicPage, linkTo, indexRows, collect, filter, entry, resolved, markdown, maxInput, restore, replacement, move,
+};
+})();
+function install(core, css) {
+  if (window.top !== window.self || !document.body || document.querySelector("[data-article-heading-map]")) return;
+  const demo = document.currentScript?.dataset.outlineExample === "true";
+  const language = () => /^zh\b/i.test(document.documentElement.lang || navigator.language);
+  let zh = language();
+  const t = (en, cn) => zh ? cn : en;
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const text = (node, title) => { node.textContent = title; };
+  const label = (node, title) => {
+    node.title = title;
+    node.setAttribute("aria-label", title);
+  };
+  const button = (cls, name, click) => {
+    const node = el("button", cls, name);
+    node.type = "button";
+    node.onclick = click;
+    return node;
+  };
+  const mark = (node, on) => node.setAttribute("aria-pressed", String(on));
+  const icon = (name) => {
+    const symbols = {
+      outline: "M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5",
+      plus: "M12 5v14M5 12h14", ok: "m4 12 5 5L20 6", close: "M6 6l12 12M18 6 6 18",
+      up: "M12 20V4M5 11l7-7 7 7", down: "M12 4v16M5 13l7 7 7-7",
+      next: "M4 12h16M13 5l7 7-7 7", search: "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-2 6 6 6",
+      refresh: "M20 11a8 8 0 1 0-2 7M20 5v6h-6",
+    };
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    const path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", symbols[name]);
+    svg.append(path);
+    return svg;
+  };
+
+  const host = el("div");
+  host.setAttribute("data-article-heading-map", "");
+  const shadow = host.attachShadow({ mode: "open" });
+  const style = el("style", "", css);
+  const wrap = el("div", "map");
+  const panel = el("section", "panel");
+  panel.id = "outline-panel";
+  panel.hidden = true;
+  const header = el("div", "head");
+  const title = el("h2");
+  title.id = "map-title";
+  panel.setAttribute("aria-labelledby", title.id);
+  const refresh = button("compact refresh", "", () => {
+    read();
+    draw();
+    searchFocus();
+    say(t("Headings refreshed.", "已重新读取标题。"));
+  });
+  refresh.append(icon("refresh"));
+  const lang = button("language", "", () => { zh = !zh; draw(); });
+  const close = button("compact close", "", () => open(false));
+  close.append(icon("close"));
+  header.append(title, lang, refresh, close);
+
+  const modes = el("div", "modes");
+  const outline = button("outline", "", () => switchTo(false));
+  const trail = button("trail", "", () => switchTo(true));
+  modes.append(outline, trail);
+  const field = el("div", "field");
+  const search = el("input");
+  search.type = "search";
+  search.autocomplete = "off";
+  search.spellcheck = false;
+  field.append(icon("search"), search);
+  const notice = el("p", "notice");
+  notice.setAttribute("role", "status");
+  notice.id = "map-status";
+  const list = el("nav");
+  list.id = "map-results";
+  search.setAttribute("aria-controls", list.id);
+  const output = el("textarea", "output");
+  output.readOnly = true;
+  output.spellcheck = false;
+  output.rows = 3;
+  const resume = el("div", "resume");
+  const fromFile = el("label", "paste-label");
+  const pasted = el("textarea", "pasted");
+  pasted.id = "map-paste";
+  fromFile.htmlFor = pasted.id;
+  pasted.rows = 3;
+  pasted.spellcheck = false;
+  pasted.autocomplete = "off";
+  pasted.dir = "ltr";
+  const load = button("load", "", loadSaved);
+  resume.append(fromFile, pasted, load);
+  const actions = el("div", "actions");
+  const start = button("primary start", "", () => runStop(0));
+  const copy = button("copy", "", copyLinks);
+  const download = button("download", "", saveLinks);
+  actions.append(start, copy, download);
+  const tip = el("p", "tip");
+  panel.append(header, modes, field, notice, list, resume, output, actions, tip);
+
+  const dock = el("div", "dock");
+  const toggle = button("toggle", "", () => open(panel.hidden));
+  toggle.setAttribute("aria-controls", panel.id);
+  toggle.setAttribute("aria-expanded", "false");
+  const next = button("next", "", () => runStop(nextStop));
+  dock.append(next, toggle);
+  wrap.append(panel, dock);
+  shadow.append(style, wrap);
+  document.body.append(host);
+
+  let page = "", rows = [], stops = [], route = [], inTrail = false;
+  let nextStop = -1, changeTimer = 0, view = 0;
+  const max = core.maximum;
+  const say = message => text(notice, message);
+  const pageUrl = () => core.publicPage(location.href, demo);
+  const identity = () => location.origin + location.pathname + location.search;
+  let current = identity();
+
+  function read() {
+    const fresh = core.collect(document);
+    const source = pageUrl();
+    const switched = current !== identity();
+    if (switched) {
+      route = [];
+      nextStop = -1;
+      search.value = "";
+      inTrail = false;
+      pasted.value = "";
+      current = identity();
+    }
+    const changed = switched || page !== source || rows.length !== fresh.length ||
+      fresh.some((row, i) => row.head !== rows[i].head || row.name !== rows[i].name ||
+        row.id !== rows[i].id || row.problem !== rows[i].problem || row.level !== rows[i].level);
+    rows = fresh;
+    page = source;
+    stops = core.resolved(page, rows, route);
+    return changed;
+  }
+  function available(row) { return core.entry(page, row); }
+  function problem(row) {
+    if (!page) return t("Only an in-page jump is available at this address.", "当前网址仅支持页内跳转。");
+    if (row.problem === "duplicate") return t("Duplicate anchor. Jump only.", "锚点重复，仅支持页内跳转。");
+    if (row.problem === "none") return t("No section anchor. Jump only.", "没有章节锚点，仅支持页内跳转。");
+    return t("Unusable anchor or text. Jump only.", "锚点或文字不适合导出，仅支持页内跳转。");
+  }
+  function member(row) {
+    return stops.findIndex(stop => stop.row?.head === row.head);
+  }
+  function searchFocus() {
+    (inTrail ? (list.querySelector("button:not(:disabled)") || trail) : search).focus();
+  }
+  function open(on, restore = true) {
+    panel.hidden = !on;
+    toggle.setAttribute("aria-expanded", String(on));
+    if (on) {
+      read();
+      draw();
+      searchFocus();
+      if (!inTrail) search.select();
+    } else {
+      list.replaceChildren();
+      output.value = "";
+      pasted.value = "";
+      dockState();
+      if (restore) toggle.focus({ preventScroll: true });
+    }
+  }
+  function switchTo(saved) {
+    inTrail = saved;
+    list.scrollTop = 0;
+    draw();
+    searchFocus();
+  }
+  function stale() {
+    nextStop = -1;
+    open(true);
+    say(t("Page changed. Review the new headings.", "文档已更新，请重新核对标题。"));
+  }
+  function jump(row) {
+    open(false, false);
+    row.head.scrollIntoView({ block: "start", behavior: "instant" });
+    const temporary = !row.head.hasAttribute("tabindex");
+    if (temporary) row.head.setAttribute("tabindex", "-1");
+    row.head.focus({ preventScroll: true });
+    if (temporary) {
+      const reset = () => {
+        if (row.head.getAttribute("tabindex") === "-1") row.head.removeAttribute("tabindex");
+      };
+      if (document.activeElement !== row.head) reset();
+      else row.head.addEventListener("blur", reset, { once: true });
+    }
+  }
+  function recheck(row) {
+    read();
+    const fresh = rows.find(item => item.head === row.head && item.label === row.label && item.id === row.id);
+    if (!fresh) stale();
+    return fresh;
+  }
+  function selectRow(row) {
+    const fresh = recheck(row);
+    if (!fresh) return;
+    nextStop = -1;
+    jump(fresh);
+  }
+  function runStop(index) {
+    read();
+    if (!stops[index]?.row || stops.some(s => !s.row)) { inTrail = true; stale(); return; }
+    nextStop = index + 1 < stops.length ? index + 1 : -1;
+    jump(stops[index].row);
+  }
+  function modify(row, fromSearch = false) {
+    const fresh = recheck(row);
+    if (!fresh) return;
+    const index = member(fresh);
+    const item = available(fresh);
+    if (index >= 0) route.splice(index, 1);
+    else if (!item) { say(problem(fresh)); return; }
+    else if (route.length >= max) {
+      say(t("Up to 24 stops. Remove a stop first.", "最多 24 站，请先移除一站。")); return;
+    } else if (route.some(old => old.id === item.id)) {
+      say(t("Remove the outdated item first.", "请先从清单移除旧的同名锚点。")); return;
+    } else route.push(item);
+    nextStop = -1;
+    draw();
+    const button = fromSearch ? search : list.querySelector('[data-index="' + rows.indexOf(fresh) + '"] .add');
+    button?.focus({ preventScroll: true });
+    say((index >= 0 ? t("Removed", "已移除") : t("Added", "已加入")) +
+      " · " + core.short(fresh.label, 36) + " · " + route.length + "/" + max);
+  }
+  function edit(index, delta) {
+    if (!delta) route.splice(index, 1);
+    else if (!core.move(route, index, delta)) return;
+    nextStop = -1;
+    draw();
+    const i = Math.min(index + delta, route.length - 1);
+    const dest = list.children[i];
+    const cls = delta > 0 ? ".down" : delta < 0 ? ".up" : ".remove";
+    const focus = dest?.querySelector(cls + ":not(:disabled)") || dest?.querySelector(".remove");
+    (focus || outline).focus();
+  }
+  function loadSaved() {
+    read();
+    if (route.length || !inTrail) { stale(); return; }
+    const result = core.restore(page, pasted.value);
+    if (!result.ok) {
+      const issue = {
+        format: t("Paste the complete numbered Markdown list.", "请粘贴完整的 Markdown 编号清单。"),
+        page: t("Open the original page before checking this list.", "请在保存清单时的原页面上核对。"),
+        size: t("At most 24 stops.", "最多 24 站。"),
+        duplicate: t("This anchor is repeated.", "清单里重复使用了同一个锚点。"),
+      }[result.reason];
+      const line = result.line ? t("Line ", "第 ") + result.line + t(" · ", " 行 · ") : "";
+      say(line + issue);
+      pasted.focus();
+      return;
+    }
+    pasted.value = "";
+    route = result.items;
+    nextStop = -1;
+    draw();
+    searchFocus();
+  }
+  function reattach(index, proposed) {
+    read();
+    const current = core.replacement(page, rows, route, index);
+    if (!current || current.id !== proposed.id || current.label !== proposed.label) {
+      stale();
+      return;
+    }
+    route[index] = current;
+    nextStop = -1;
+    draw();
+    const dest = list.children[index];
+    (dest?.querySelector(".jump:enabled") || dest?.querySelector(".remove") || trail).focus();
+  }
+  function checkedText() {
+    read();
+    const content = core.markdown(stops);
+    if (!inTrail || !content || content !== output.value) { stale(); return ""; }
+    return content;
+  }
+  async function copyLinks() {
+    const content = checkedText();
+    if (!content) return;
+    const serial = view;
+    try {
+      await navigator.clipboard.writeText(content);
+      if (serial === view && !panel.hidden) say(t("Markdown copied.", "Markdown 已复制。"));
+    } catch {
+      if (serial !== view || panel.hidden) return;
+      output.focus();
+      output.select();
+      say(t("Text selected. Use your system copy command.", "已选中文字，请用系统复制命令。"));
+    }
+  }
+  function saveLinks() {
+    const content = checkedText();
+    if (!content) return;
+    const a = el("a");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
+    a.href = url;
+    a.download = "reading-list.md";
+    panel.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    say(t("Check your downloads for reading-list.md.", "请在下载记录中查看 reading-list.md。"));
+  }
+
+  function dockState() {
+    wrap.hidden = !rows.length && !route.length && panel.hidden;
+    toggle.replaceChildren(icon("outline"), t("Outline", "目录") + " · " + rows.length);
+    next.hidden = !panel.hidden || nextStop < 0 || nextStop >= stops.length;
+    if (!next.hidden) {
+      const count = (nextStop + 1) + "/" + stops.length;
+      const action = t("Next", "下一站") + " " + count;
+      next.replaceChildren(action, icon("next"));
+      label(next, action + " · " + stops[nextStop].item.label);
+    }
+  }
+  function rowTitle(target, names) {
+    if (names.length > 1) {
+      const small = el("small", "", names.slice(0, -1).join(" › "));
+      small.dir = "auto";
+      target.append(small);
+    }
+    const name = el("strong", "", names.at(-1));
+    name.dir = "auto";
+    target.append(name);
+  }
+  function outlineRow(row, index) {
+    const line = el("div", "row");
+    line.dataset.index = index;
+    const jump = button("jump", "", () => selectRow(row));
+    rowTitle(jump, row.path);
+    line.append(jump);
+    const included = member(row) >= 0;
+    const add = button("compact add", "", () => modify(row));
+    if (!available(row)) {
+      const why = problem(row);
+      add.disabled = true;
+      jump.append(el("span", "why", why));
+      label(add, why);
+    } else {
+      mark(add, included);
+      label(add, (included ? t("Remove", "移除") : t("Add", "加入")) + " · " + row.label);
+    }
+    add.append(icon(included ? "ok" : "plus"));
+    line.append(add);
+    return line;
+  }
+  function savedRow({ item, row }, index, outdated) {
+    const line = el("div", "row saved");
+    line.dataset.index = index;
+    const order = el("span", "order", String(index + 1).padStart(2, "0"));
+    const jump = button("jump", "", () => runStop(index));
+    rowTitle(jump, item.path);
+    jump.disabled = !row || outdated;
+    if (!row) {
+      line.classList.add("missing");
+      jump.append(el("span", "why", t("Review", "请核对") + " · #" + core.short(item.id, 44)));
+    }
+    line.append(order, jump);
+    const edits = [
+      [-1, "up", t("Move up", "上移"), !index],
+      [1, "down", t("Move down", "下移"), index === stops.length - 1],
+      [0, "remove", t("Remove", "移除"), false],
+    ];
+    for (const [delta, name, title, disabled] of edits) {
+      const control = button("compact " + name, "", () => edit(index, delta));
+      control.append(icon(delta ? name : "close"));
+      label(control, title + " · " + item.label);
+      control.disabled = disabled;
+      line.append(control);
+    }
+    if (!row) {
+      const proposed = core.replacement(page, rows, route, index);
+      if (proposed) {
+        const apply = button("repair", t("Use new target ", "改用新锚点 ") + "#" + proposed.id,
+          () => reattach(index, proposed));
+        line.append(apply);
+      }
+    }
+    return line;
+  }
+  function draw() {
+    view++;
+    stops = core.resolved(page, rows, route);
+    wrap.lang = zh ? "zh-CN" : "en";
+    if (panel.hidden) { dockState(); return; }
+    text(title, t("Heading map", "章节导航"));
+    text(lang, t("中文", "EN"));
+    lang.lang = zh ? "en" : "zh-CN";
+    label(lang, t("中文 · 切换到中文", "EN · Switch to English"));
+    label(refresh, t("Refresh headings", "重新读取标题"));
+    label(close, t("Close", "关闭"));
+    text(outline, t("Outline", "目录") + " · " + rows.length);
+    text(trail, t("Reading list", "阅读清单") + " · " + route.length);
+    mark(outline, !inTrail);
+    mark(trail, inTrail);
+    field.hidden = inTrail;
+    resume.hidden = !inTrail || !!route.length || !page;
+    text(fromFile, t("Returning? Paste a saved list for this page.", "继续上次阅读？粘贴本页曾保存的清单。"));
+    pasted.placeholder = t("1. [Heading](https://…#section)", "1. [标题](https://…#章节)");
+    text(load, t("Check saved list", "核对清单"));
+    search.placeholder = t("Heading, parent or #anchor", "搜索标题、上级章节或 #锚点");
+    label(search, search.placeholder);
+    list.setAttribute("aria-label", inTrail ? t("Reading order", "阅读顺序") : t("Headings", "文档标题"));
+    text(start, t("Start", "开始阅读"));
+    text(copy, t("Copy", "复制"));
+    text(download, t("Save .md", "保存 .md"));
+    label(output, t("Markdown preview", "Markdown 预览"));
+    const contents = inTrail ? core.markdown(stops) : "";
+    const outdated = stops.filter(s => !s.row).length;
+    start.disabled = copy.disabled = download.disabled = !contents;
+    output.hidden = !contents;
+    output.value = contents;
+    actions.hidden = !inTrail || !stops.length;
+    const offset = list.scrollTop;
+    if (inTrail) {
+      list.replaceChildren(...stops.map((stop, i) => savedRow(stop, i, outdated > 0)));
+      if (outdated) {
+        say(t("Page changed. Check or remove the marked stops to continue.",
+          "文档已更新，请核对或移除标出的章节，再继续阅读或导出。"));
+      } else if (!stops.length) {
+        say(t("Choose + beside a heading to start a list.", "在目录里点标题旁的 +，开始创建清单。"));
+      } else {
+        say(t("Ready to read", "可按顺序阅读") + " · " + stops.length + "/" + max);
+      }
+      text(tip, t("This page only. Copy or save before leaving.", "清单只在本页保留，离开前请复制或保存。"));
+    } else {
+      const hits = core.filter(rows, search.value);
+      const indexes = new Map(rows.map((row, i) => [row, i]));
+      list.replaceChildren(...hits.map(row => outlineRow(row, indexes.get(row))));
+      say(hits.length ? hits.length + t(" headings · Enter jumps", " 条结果 · 按回车跳转") :
+        t("No headings found.", "没有匹配的标题。"));
+      text(tip, t("↑ ↓ Navigate · Shift + Enter adds or removes · Esc closes",
+        "↑ ↓ 选择 · Shift + 回车加入或移除 · Esc 关闭"));
+    }
+    list.scrollTop = offset;
+    dockState();
+  }
+
+  search.addEventListener("input", () => { draw(); list.scrollTop = 0; });
+  shadow.addEventListener("keydown", e => {
+    if (panel.hidden || !panel.contains(e.target)) return;
+    // Keep site shortcuts from seeing typing in the map. Leave IME and
+    // operating-system shortcuts to the browser.
+    e.stopPropagation();
+    if (e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape") { e.preventDefault(); open(false); return; }
+    if (e.target !== search && !e.target.classList.contains("jump")) return;
+    const jumps = Array.from(list.querySelectorAll(".jump:not(:disabled)"));
+    if (!jumps.length) return;
+    const index = jumps.indexOf(e.target);
+    if (e.key === "Enter") {
+      const first = jumps[Math.max(0, index)];
+      e.preventDefault();
+      if (e.shiftKey && !inTrail) {
+        const target = rows[Number(first.parentNode.dataset.index)];
+        const fromSearch = e.target === search;
+        modify(target, fromSearch);
+        if (!fromSearch && !inTrail) {
+          list.querySelector('[data-index="' + first.parentNode.dataset.index + '"] .jump')?.focus();
+        }
+      } else if (!e.shiftKey) first.click();
+      return;
+    }
+    const count = jumps.length;
+    let dest;
+    if (e.key === "ArrowDown") dest = (index + 1) % count;
+    else if (e.key === "ArrowUp") dest = (index < 0 ? count : index) - 1;
+    else if (index >= 0 && e.key === "Home") dest = 0;
+    else if (index >= 0 && e.key === "End") dest = count - 1;
+    else return;
+    e.preventDefault();
+    jumps.at(dest).focus();
+  });
+
+  // A dynamic page may replace headings after load. Avoid stealing focus
+  // or rebuilding the list when an unrelated part of the page changes.
+  function update() {
+    changeTimer = 0;
+    const focus = shadow.activeElement;
+    const line = focus?.closest(".row");
+    const old = line && !inTrail ? rows[Number(line.dataset.index)] : null;
+    if (!read()) return;
+    draw();
+    if (!line || panel.hidden) return;
+    const idx = old ? rows.findIndex(r => r.head === old.head) : Number(line.dataset.index);
+    const cls = Array.from(focus.classList).find(c => c !== "compact");
+    const same = list.querySelector('[data-index="' + idx + '"] .' + cls + ":not(:disabled)");
+    if (same) same.focus({ preventScroll: true });
+    else searchFocus();
+  }
+  function schedule() {
+    if (!changeTimer) changeTimer = setTimeout(update, 120);
+  }
+  const watch = "h1,h2,h3,h4,h5,h6,main,article,section[id],a[name],[id]";
+  function significant(node) {
+    return node.nodeType === 1 && (node.matches(watch) || node.querySelector(watch));
+  }
+  const observer = new MutationObserver(records => {
+    if (changeTimer) return;
+    if (current !== identity()) return schedule();
+    for (const record of records) {
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      if (target?.closest("h2,h3,h4")) return schedule();
+      if (record.type === "attributes") {
+        if (["id", "name"].includes(record.attributeName) || target?.querySelector("h2,h3,h4")) return schedule();
+      } else if (record.type === "childList" &&
+        [...record.addedNodes, ...record.removedNodes].some(significant)) return schedule();
+    }
+  });
+  read();
+  draw();
+  if (demo) {
+    document.addEventListener("map-example", event => {
+      read();
+      inTrail = event.detail === "trail" || event.detail === "moved";
+      if (inTrail && !route.length) {
+        const sample = ["outdoor-gain", "studio-gain", "credits"];
+        const items = sample.map(id => rows.find(row => row.id === id)).filter(Boolean).map(available).filter(Boolean);
+        if (event.detail === "moved") {
+          pasted.value = core.markdown(core.resolved(page, rows, items)).replace("#studio-gain)", "#old-studio-gain)");
+        } else route = items;
+      }
+      if (!inTrail) search.value = zh ? "增益" : "gain";
+      open(true);
+      if (event.detail === "moved") {
+        if (route.length) say(t("Your list is intact. Try this example with an empty list.",
+          "已保留当前清单，使用空清单时可以核对示例。"));
+        else say(t("One old link. Choose Check saved list below.", "有一条旧链接，点下方的「核对清单」。"));
+      }
+    });
+    document.addEventListener("map-language", () => {
+      zh = language();
+      search.value = "";
+      read();
+      draw();
+    });
+  }
+  observer.observe(document.documentElement, {
+    childList: true, subtree: true, characterData: true, attributes: true,
+    attributeFilter: ["id", "name", "style", "class", "hidden", "aria-hidden", "inert", "open", "role"],
+  });
+  window.addEventListener("popstate", schedule);
+  window.addEventListener("pageshow", schedule);
+  window.addEventListener("resize", schedule, { passive: true });
+}
+
+install(core, ":host {\n  all: initial;\n  color-scheme: light dark;\n  position: fixed;\n  bottom: max(16px, env(safe-area-inset-bottom));\n  inset-inline-end: max(16px, env(safe-area-inset-right));\n  direction: ltr;\n  z-index: 2147483000;\n  pointer-events: none;\n  --paper: #fff;\n  --surface: #f3f6f5;\n  --line: #d6dfdc;\n  --text: #182f2b;\n  --muted: #4a615d;\n  --accent: #115e52;\n  --inverse: #fff;\n  --tint: #ddf4ed;\n  --warn: #933913;\n  --shadow: 0 16px 52px #102c2730, 0 3px 10px #142e2514;\n}\n* { box-sizing: border-box; }\n[hidden] { display: none !important; }\n.map {\n  width: 388px;\n  font: 14px/1.4 system-ui, -apple-system, \"Segoe UI\", sans-serif;\n  color: var(--text);\n  text-align: start;\n  max-width: calc(100vw - 32px);\n  overflow-wrap: anywhere;\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 10px;\n}\n.panel, .dock { pointer-events: auto; }\n.panel {\n  background: var(--paper);\n  border: 1px solid var(--line);\n  border-radius: 18px;\n  box-shadow: var(--shadow);\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  width: 388px;\n  max-width: calc(100vw - 32px);\n  max-height: min(732px, calc(100vh - 86px));\n  max-height: min(732px, calc(100dvh - 86px - env(safe-area-inset-bottom)));\n  overflow: auto;\n  overscroll-behavior: contain;\n}\nbutton, input, textarea {\n  color: inherit;\n  font: inherit;\n  background: transparent;\n  margin: 0;\n  border: 0;\n  min-width: 0;\n  border-radius: 8px;\n}\nbutton {\n  cursor: pointer;\n  font-weight: 590;\n  padding: 7px 10px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  line-height: 1.25;\n  min-height: 34px;\n}\nbutton:disabled { opacity: .55; cursor: default; }\nbutton:hover:not(:disabled) { background: var(--surface); }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\nnav :focus-visible { outline-offset: -2px; }\nsvg {\n  flex: none;\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.9;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\nh2, p { margin: 0; }\nh2 { font-size: 17px; font-weight: 670; letter-spacing: -.02em; margin-inline-end: auto; }\n.head, .dock, .modes, .field, .actions, .row { display: flex; align-items: center; gap: 4px; }\n.head { padding-inline-start: 4px; }\n.panel > :not(nav), .compact, .order { flex: none; }\n.compact { width: 34px; padding: 0; }\n.language { font-size: 13px; }\n.modes { background: var(--surface); padding: 3px; border-radius: 10px; }\n.modes > button, .actions > button { flex: 1; font-size: 13px; }\n.modes > button[aria-pressed=true] {\n  background: var(--paper);\n  box-shadow: 0 1px 4px #142e2524;\n  color: var(--accent);\n}\n.field {\n  border: 1px solid var(--line);\n  color: var(--muted);\n  border-radius: 10px;\n  padding: 0 10px;\n  gap: 8px;\n}\n.field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }\n.field input { flex: 1; outline: none; color: var(--text); padding: 9px 0; font-size: 16px; }\ninput::placeholder { color: var(--muted); opacity: 1; font-size: 14px; }\n.notice, .tip, .why { color: var(--muted); font-size: 12px; }\n.notice { padding: 1px 4px; font-variant-numeric: tabular-nums; }\n.tip { padding: 2px 4px; }\nnav {\n  overflow: auto;\n  overscroll-behavior: contain;\n  min-height: 82px;\n  scrollbar-width: thin;\n}\nnav:empty { min-height: 0; }\n.row {\n  border-top: 1px solid var(--line);\n  padding: 3px 0;\n}\n.jump {\n  flex: 1;\n  display: block;\n  text-align: start;\n  padding: 8px 7px;\n  line-height: 1.36;\n  overflow-wrap: anywhere;\n}\n.jump > * { display: block; }\nsmall, .why { font-weight: 400; font-size: 12px; color: var(--muted); }\nstrong { font-weight: 610; }\n.add { border: 1px solid var(--line); color: var(--accent); }\n.add[aria-pressed=true], .add.add[aria-pressed=true]:hover { background: var(--tint); border-color: var(--tint); }\n.order { color: var(--accent); font: 600 12px/1.4 ui-monospace, monospace; padding-left: 3px; }\n.missing .order, .missing .why { color: var(--warn); }\n.saved .jump { opacity: 1; }\n.resume {\n  display: grid;\n  gap: 8px;\n  padding-top: 8px;\n  border-top: 1px solid var(--line);\n}\n.paste-label { font-size: 13px; }\n.load, .repair {\n  color: var(--accent);\n  background: var(--tint);\n  font-size: 13px;\n}\n.repair { flex: 0 0 100%; overflow-wrap: anywhere; padding: 8px; }\n.missing { flex-wrap: wrap; }\n.output, .pasted {\n  resize: vertical;\n  color: var(--muted);\n  background: var(--surface);\n  border: 1px solid var(--line);\n  padding: 8px;\n  width: 100%;\n  font: 12px/1.5 ui-monospace, monospace;\n  min-height: 54px;\n  max-height: 160px;\n  word-break: break-all;\n}\n.dock { gap: 8px; }\n.dock button, .primary {\n  padding: 0 15px;\n  height: 42px;\n  background: var(--accent);\n  color: var(--inverse);\n  border: 1px solid transparent;\n}\n.dock button { border-radius: 22px; box-shadow: var(--shadow); font-size: 14px; }\n.dock .next { background: var(--paper); color: var(--accent); border-color: var(--line); }\n.dock button:hover:not(:disabled), .primary:hover:not(:disabled) {\n  background: var(--text);\n  color: var(--inverse);\n}\n.actions button { min-height: 38px; height: auto; padding: 7px 5px; border: 1px solid var(--line); }\n@media (max-width: 420px), (max-height: 460px) {\n  :host { inset-inline-end: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); }\n  .panel, .map { max-width: calc(100vw - 16px); }\n  .panel {\n    padding: 9px;\n    gap: 6px;\n    max-height: calc(100vh - 68px);\n    max-height: calc(100dvh - 68px - env(safe-area-inset-bottom));\n  }\n  .row, .head { gap: 2px; }\n  .compact { width: 32px; }\n  .dock button { height: 40px; padding: 0 10px; font-size: 13px; }\n  .jump { padding: 8px 4px; }\n  .modes button { padding-inline: 4px; }\n}\n@media (max-height: 443px) {\n  .map { gap: 5px; }\n  .panel { max-height: calc(100dvh - 57px - env(safe-area-inset-bottom)); }\n  .tip { display: none; }\n  .panel > nav { flex: none; max-height: 160px; }\n  .panel > .output { order: 2; }\n  .panel > .actions { order: 1; }\n}\n@media (prefers-color-scheme: dark) {\n  :host {\n    --paper: #182321;\n    --surface: #22322f;\n    --line: #3c504b;\n    --text: #e9f4f0;\n    --muted: #adbfba;\n    --accent: #8de1c8;\n    --inverse: #112b24;\n    --tint: #234c41;\n    --warn: #ffc295;\n    --shadow: 0 10px 48px #0007;\n  }\n}\n@media (forced-colors: active) {\n  button { border: 1px solid ButtonText; }\n  button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }\n  .field:focus-within { outline: 2px solid Highlight; }\n}\n");
+})();
+</script>
+  <script>(() => {
+  "use strict";
+  const id = name => document.getElementById(name);
+  const locale = id("locale");
+  const extra = id("extra");
+  const added = id("added");
+  const strings = new Map(Array.from(document.querySelectorAll("[data-zh]"), n => [n, n.textContent]));
+  const names = new Map(Array.from(document.querySelectorAll("[data-label]"), n => [n, n.getAttribute("aria-label")]));
+  let zh = /^zh\b/i.test(navigator.language) || /^(?:#zh|#trail-zh|#moved-zh)$/.test(location.hash);
+  function setExtra() {
+    extra.textContent = added.hidden ? (zh ? "＋ 增补防雨章节" : "+ Insert rain cover section") :
+      (zh ? "− 隐藏防雨章节" : "− Hide rain cover section");
+    extra.setAttribute("aria-expanded", String(!added.hidden));
+  }
+  function render() {
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    document.title = "Article Heading Map · " + (zh ? "录音随记" : "Field recorder notes");
+    for (const [node, en] of strings) node.textContent = zh ? node.dataset.zh : en;
+    for (const [node, en] of names) node.setAttribute("aria-label", zh ? node.dataset.label : en);
+    locale.textContent = zh ? "English" : "中文";
+    locale.lang = zh ? "en" : "zh-CN";
+    setExtra();
+    document.dispatchEvent(new Event("map-language"));
+  }
+  const show = detail => document.dispatchEvent(new CustomEvent("map-example", { detail }));
+  id("find").onclick = () => show("find");
+  id("sample").onclick = () => show("trail");
+  id("oldLink").onclick = () => show("moved");
+  extra.onclick = () => { added.hidden = !added.hidden; setExtra(); };
+  locale.onclick = () => { zh = !zh; render(); };
+  if (location.hash === "#rain-cover") added.hidden = false;
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#rain-cover") {
+      added.hidden = false;
+      setExtra();
+      id("rain-cover").scrollIntoView();
+    }
+  });
+  render();
+  if (["#trail", "#trail-zh"].includes(location.hash)) show("trail");
+  if (["#moved", "#moved-zh"].includes(location.hash)) show("moved");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23156154' width='32' height='32' rx='7'/%3E%3Cpath stroke='%23e4fff1' fill='none' stroke-width='2' stroke-linecap='round' d='M7 7v16m0-5h3m-3-5h3m3-6h12M13 13h7m-7 6h12m-8 6h10'/%3E%3C/svg%3E">
+  <title>Article Heading Map · Field recorder notes</title>
+  <meta name="description" content="Find the right Gain section in a long article. Take a reading list of checked links with you. No installation or account needed to try it.">
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="brand">
+      <svg aria-hidden="true" width="29" height="30" viewBox="0 0 29 30" fill="none">
+        <path d="M5 5h17v5h5v14H10v-5H5z" fill="currentColor" opacity=".14"/>
+        <path d="M3 4v18m0-5h4m-4-7h4m3-6h13M10 10h8m-8 7h13m-8 6h10" stroke-width="2.3" stroke-linecap="round" stroke="currentColor"/>
+      </svg>
+      Article Heading Map
+    </div>
+    <div class="links">
+      <a href="https://github.com/DamienHarry/article-heading-map" rel="noreferrer">GitHub</a>
+      <button id="locale" lang="zh-CN" type="button">中文</button>
+      <a class="install" rel="noreferrer" href="https://damienharry.github.io/article-heading-map/heading-map.user.js" ><span data-zh="安装脚本">Install script</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M3 13 13 3M4 3h9v9"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <p class="edition" data-zh="交互示例　 /　 录音手册  01">Interactive example　 /　 Audio guide  01</p>
+    <h1 data-zh="录音随记">Field recorder notes</h1>
+    <p class="lede" data-zh="两节都叫「增益」，你要找的是哪一节？试试按上级标题筛选，或者用一份清单把两节一起留给同事。">Two sections called “Gain”. Which one did you mean? Search by parent or share both, in order, with a colleague.</p>
+    <div class="try">
+      <button type="button" id="find" class="fill" data-zh="查找「增益」">Find “Gain”</button>
+      <button type="button" id="sample" data-zh="试读三站清单">Try a 3-stop list</button>
+      <button type="button" id="oldLink" data-zh="核对一条旧链接 →">Check an old link →</button>
+    </div>
+    <p class="hint" data-zh="直接在这页试用，无需安装。右下角的「目录」可以打开或关闭导航。">Try it here without installing anything. Use Outline in the corner to reopen the map.</p>
+    <figure>
+      <svg viewBox="0 0 700 156" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect fill="#d9eee7" width="700" height="156"/>
+        <path fill="#f9be7c" d="M525 69a43 43 0 1 0-86 0 43 43 0 0 0 86 0Z"/>
+        <path fill="#96c6b6" d="M0 64 22 46 88 71l61 5 87-39 11 6 32-21 93 50 71-18 32 13 129-46 20 12 24-4 52 19v108H0Z"/>
+        <path fill="#4a9383" d="M0 86 47 72l32 4 58-38 38 9 45 31 25-14 87 23 51-17 43 14 126-18 76 12 45-14 27 5v87H0Z"/>
+        <path fill="#1f655a" d="M0 70c58-6 104 47 171 42s90-21 158-7 121 19 205-12 112-26 166-35v98H0Z"/>
+        <path fill="#103f39" d="M0 89q57 0 128 28t153 11q174-36 269-8 85 21 150-21v57H0Z"/>
+        <path fill="none" stroke="#1d5d54" stroke-width="2.2" stroke-linecap="round" d="M378 23q6 0 9 5 2-5 9-6m-35 18q5-1 8 4 2-4 8-5m34-8q4 0 6 3 2-4 6-4"/>
+        <path fill="none" stroke="#e1f7db" stroke-width="2.8" stroke-linecap="round" d="@@WAVE@@"/>
+      </svg>
+      <figcaption><span data-zh="01　/　黎明，湖边">01　/　Lakeshore, dawn</span><span>48 kHz　·　24 bit</span></figcaption>
+    </figure>
+    <article>
+      <section>
+        <h2 id="outdoors" data-zh="户外">Outdoors</h2>
+        <p data-zh="先戴耳机听一下现场。区分风吹过树枝的声音和风直吹麦克风时产生的低频噪声。">Listen on headphones before recording. Separate the sound of wind in the trees from the low thumps of wind hitting the microphone.</p>
+        <h3 id="outdoor-gain" data-zh="增益">Gain</h3>
+        <p data-zh="用预计最响的声音试录，给意外的鸟鸣留出余量。24 位录音可以先从峰值约 −12 dBFS 试起，再听回放判断。">Make a test take with the loudest expected sound. Leave room for an unexpected bird call. For a 24-bit recording, try peaks near −12 dBFS and listen back.</p>
+        <h3 id="placement" data-zh="摆位">Placement</h3>
+        <p data-zh="让麦克风远离衣服和肩带。用手轻触三脚架，听听振动有没有传进录音。">Keep the microphone clear of straps and fabric. Tap the tripod gently to find out how much vibration reaches the recording.</p>
+        <button type="button" id="extra" aria-expanded="false" aria-controls="added" data-zh="＋ 增补防雨章节">+ Insert rain cover section</button>
+        <div id="added" hidden>
+          <h3 id="rain-cover" data-zh="防雨">Rain cover</h3>
+          <p data-zh="录十秒雨声，听听雨滴打在防雨罩上的声音是不是太突出。">Record ten seconds of rain and check whether drops on the cover overpower the scene.</p>
+        </div>
+      </section>
+      <section>
+        <h2 id="studio" data-zh="录音室">Studio</h2>
+        <p data-zh="先找一段只有房间底噪的片段，再请说话人按正式录音的音量读一遍。">Capture room tone, then ask the speaker to read a line at performance volume.</p>
+        <section id="studio-gain">
+          <h3><span data-zh="增益">Gain</span><a class="headerlink" href="#studio-gain" aria-label="Studio gain" data-label="录音室增益">¶</a></h3>
+          <p data-zh="固定嘴和麦克风的距离，按最响的句子调节输入。标记旋钮位置，方便补录时复现。">Hold the mouth-to-microphone distance steady and set input level using the loudest line. Note the dial position for pickups.</p>
+        </section>
+        <h3 id="backup" data-zh="备份">Backup</h3>
+        <p data-zh="抹掉存储卡之前，把原始录音抄到另一个设备并检查副本能否播放。">Copy the original recordings to a second device and play back the copies before wiping a card.</p>
+      </section>
+      <section>
+        <h2 id="publish" data-zh="发布">Publish</h2>
+        <h3 id="metadata" data-zh="元数据">Metadata</h3>
+        <p data-zh="保留录音日期和设备信息。发布副本中应去掉可能暴露敏感栖息地的精准坐标。">Keep recording dates and equipment notes. Omit precise locations that expose sensitive habitats from the public copy.</p>
+        <h4><span class="mw-headline" id="credits" data-zh="署名">Credits</span></h4>
+        <p data-zh="记录作者、授权范围和许可链接。确认每位出镜或出声者都同意发布。">Record the creator, permissions and license link. Confirm that everyone whose voice appears has agreed to publication.</p>
+      </section>
+      <section>
+        <h2 id="guide" data-zh="使用目录">Using the outline</h2>
+        <h3 id="keys" data-zh="键盘导航">Keyboard navigation</h3>
+        <p data-zh="在搜索框输入「录音室 增益」或「#studio-gain」。用 ↑ 或 ↓ 选择结果，按回车跳转，按 Shift + 回车加入清单。按 Esc 关闭。">Search for “studio gain” or “#studio-gain”. Choose a result with ↑ or ↓. Enter jumps. Shift + Enter adds it to the list. Esc closes the panel.</p>
+        <h3 id="lists" data-zh="阅读清单">Reading lists</h3>
+        <p data-zh="清单按加入顺序排列，可以上下移动。点「开始阅读」，再用右下角的「下一站」。当标题变更时，旧记录需要复核。">Reorder the stops, choose Start and use Next in the corner. If the heading changes, review the old entry first.</p>
+        <p data-zh="下次打开文章，在空清单中粘贴原来的 Markdown。试用「核对一条旧链接」，确认第二站的上级标题是录音室，再用新的锚点。">Next time, paste the saved Markdown into an empty list. Try “Check an old link”. Check that the second stop is under Studio before accepting the new target.</p>
+        <h3 id="local" data-zh="本地数据">Local data</h3>
+        <p data-zh="没有账号，也不会保存清单。离开前请复制或下载 Markdown。这里的演示链接总是指向公开示例，不含本地路径。">There is no account or saved state. Copy or download the Markdown before leaving. Example links always use the public demo address, never a local file path.</p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <span>Article Heading Map · 1.2</span>
+    <a href="#" data-zh="回到顶部 ↑">Back to top ↑</a>
+  </footer>
+  <script data-outline-example="true">@@SCRIPT@@</script>
+  <script>@@DEMO@@</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+1. [Outdoors › Gain](https://damienharry.github.io/article-heading-map/#outdoor-gain)
+2. [Studio › Gain](https://damienharry.github.io/article-heading-map/#old-studio-gain)
+3. [Publish › Metadata › Credits](https://damienharry.github.io/article-heading-map/#credits)
